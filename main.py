@@ -16,24 +16,25 @@ client = OpenAI(
 )
 
 parser = argparse.ArgumentParser(description="Chatbot")
+parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
 parser.add_argument("enter_prompt", type=str, help="Enter prompt")
 args = parser.parse_args()
+
+messages=[{"role":"user","content":args.enter_prompt,}]
 
 def main():
     response = client.chat.completions.create(
         model="openrouter/free",
-        messages=[
-            {
-                "role":"user",
-                "content":args.enter_prompt,
-            }
-        ]
+        messages = messages,
     )
+
     if response.usage is None:
         raise RuntimeError("Failed API request")
     else:
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}")
+        if args.verbose:
+            print(f"User prompt: {args.enter_prompt}")
+            print(f"Prompt tokens: {response.usage.prompt_tokens}")
+            print(f"Response tokens: {response.usage.completion_tokens}")
     print(response.choices[0].message.content)
 
 
